@@ -1,0 +1,43 @@
+name: Build KamKu APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "kamera.zip"
+      - ".github/workflows/build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Extract ZIP
+        run: |
+          mkdir -p project
+          unzip -q kamera.zip -d project
+
+      - name: Build APK
+        working-directory: project
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: KamKu-APK
+          path: project/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
